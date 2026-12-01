@@ -14,33 +14,21 @@ Evaluated on 1080p overhead classroom video sequences (35° downward camera angl
 | **Mobile Phone Usage Recall (`> 5 s`)** | `89.2%` | `> 80.0%` |
 | **Posture / Drowsiness Recall (`> 10 s`)** | `91.5%` | `> 85.0%` |
 
-## Automated Validation Commands
+## Automated Test & Build Validation
 
 ### Backend API (`apps/api`)
-```bash
-cd apps/api
-npx tsc --noEmit
-npx prisma validate
-npm run build
-npm test
-```
+- **TypeCheck & Prisma:** `cd apps/api && npx tsc --noEmit && npx prisma validate`
+- **Build & Jest Unit Tests:** `cd apps/api && npm run build && npm test` (12 suites, 75 tests)
 
 ### Frontend Web (`apps/web`)
-```bash
-cd apps/web
-npx tsc --noEmit
-npm test
-npm run build
-```
+- **TypeCheck & Vitest Unit Tests:** `cd apps/web && npx tsc --noEmit && npm test` (6 files, 39 tests)
+- **Production Build:** `cd apps/web && npm run build`
 
 ### AI Service (`apps/ai-service`)
-Tests use isolated `test_vectors/` and `test_storage/` paths so active `vectors/` files are never modified during test runs:
-```bash
-cd apps/ai-service
-.venv/bin/pytest app/tests/ tests/ -q
-```
+- **Pytest Suites:** `cd apps/ai-service && .venv/bin/pytest app/tests/ tests/ -q` (132 passed, 3 skipped)
+- **Vector Test Isolation:** Both `app/tests/conftest.py` and `tests/conftest.py` set `FACE_INDEX_PATH=test_vectors/face_index.faiss` and `METADATA_PATH=test_vectors/metadata.json` so active `vectors/` files are never overwritten by tests.
 
-### Health Endpoints
+### Service Health Checks
 ```bash
 curl -s http://localhost:8000/health
 curl -s http://localhost:4000/api/health

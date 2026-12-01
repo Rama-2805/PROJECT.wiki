@@ -6,7 +6,7 @@
 - **Python:** `3.10` – `3.12`
 - **Docker & Docker Compose:** Installed and running
 
-## Quickstart (Local Development)
+## Local Development Quickstart
 
 ### 1. Clone & Configure Environment
 ```bash
@@ -15,15 +15,16 @@ cd PROJECT
 cp .env.example .env
 ```
 
-### 2. Start Core Infrastructure
-Start PostgreSQL, Redis, MQTT, and MinIO:
+### 2. Start Core Infrastructure Containers
+Starts PostgreSQL 16, Redis 7, Eclipse Mosquitto MQTT, and MinIO:
 ```bash
 docker compose -f docker-compose.dev.yml up -d postgres redis mqtt minio
 ```
+*(Or via npm: `npm run docker:dev`)*
 
 ### 3. Install Dependencies
 ```bash
-# Install Node workspace dependencies (root, API, Web)
+# Install Node workspace dependencies (root, apps/api, apps/web)
 npm install
 
 # Set up Python virtual environment for AI service
@@ -37,18 +38,24 @@ cd ../..
 ### 4. Run All Services Concurrently
 ```bash
 npm run dev:all
+# Or use the interactive cross-platform launcher:
+node run.js
 ```
 
-Service URLs:
+Local Endpoints:
 - **Web Portal:** `http://localhost:3000`
 - **NestJS API Gateway:** `http://localhost:4000`
-- **FastAPI AI Engine:** `http://localhost:8000` (Swagger docs at `/docs`)
+- **FastAPI AI Engine:** `http://localhost:8000` (OpenAPI docs at `http://localhost:8000/docs`)
 
-## Production Deployment
+## Production Docker Compose (`docker-compose.yml`)
 
-Validate and launch the full containerized stack (including Caddy reverse proxy, Celery AI worker, and optional Prometheus/Grafana monitoring):
+The production compose stack includes `postgres`, `redis`, `mqtt`, `minio`, `api`, `web`, `ai-engine`, `ai-worker` (Celery), plus optional `edge-simulator` and `monitoring` (`prometheus`, `grafana`) profiles, fronted by `deploy/Caddyfile`:
+
 ```bash
+# Validate configuration
 docker compose --env-file .env -f docker-compose.yml config --quiet
+
+# Launch core production stack
 docker compose --env-file .env up -d --build
 ```
 
